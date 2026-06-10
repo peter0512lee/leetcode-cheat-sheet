@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刷題招式譜 · Python Algorithm Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAFAF7; --ink:#191928; --ink-soft:#52526b; --ink-faint:#8a8aa0;
+  --line:#e4e3da; --line-soft:#eeede6;
+  --indigo:#5B4FC7; --indigo-soft:#efeefb; --indigo-deep:#3a3290;
+  --orange:#D6531B; --orange-soft:#fbeee6;
+  --teal:#0F8B6C; --teal-soft:#e4f4ef;
+  --code-bg:#1c1d2b; --code-fg:#d8d9e6; --code-comment:#6f7396; --code-key:#c792ea; --code-str:#c3e88d; --code-fn:#82aaff;
+  --rad:12px; --rad-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Inter','Noto Sans TC',-apple-system,sans-serif;
+  line-height:1.65; font-size:15px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{display:grid;grid-template-columns:240px 1fr;max-width:1280px;margin:0 auto;}
+
+/* ---- sidebar ---- */
+aside{
+  position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+  border-right:1px solid var(--line);padding:28px 20px;background:var(--paper);
+}
+.brand{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;line-height:1.2;letter-spacing:-.01em;margin-bottom:4px}
+.brand small{display:block;font-family:'JetBrains Mono',monospace;font-weight:400;font-size:11px;color:var(--ink-faint);letter-spacing:.04em;margin-top:6px}
+nav{margin-top:24px}
+nav a{display:block;color:var(--ink-soft);text-decoration:none;font-size:13.5px;padding:6px 10px;border-radius:var(--rad-sm);margin-bottom:2px;transition:.15s}
+nav a:hover{background:var(--indigo-soft);color:var(--indigo-deep)}
+nav a.idx{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-faint);margin-right:7px}
+nav .navgroup{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin:18px 0 8px 10px}
+
+/* ---- main ---- */
+main{padding:40px 48px 120px;min-width:0}
+header.hero{margin-bottom:36px}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);font-weight:500}
+h1{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:38px;line-height:1.08;letter-spacing:-.02em;margin:10px 0 14px}
+.hero p{color:var(--ink-soft);max-width:620px;font-size:15.5px}
+
+/* search */
+.searchbox{position:relative;margin:28px 0 8px;max-width:560px}
+.searchbox input{
+  width:100%;font-family:'Inter',sans-serif;font-size:15px;padding:13px 16px 13px 42px;
+  border:1.5px solid var(--line);border-radius:var(--rad);background:#fff;color:var(--ink);outline:none;transition:.15s;
+}
+.searchbox input:focus{border-color:var(--indigo);box-shadow:0 0 0 4px var(--indigo-soft)}
+.searchbox svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--ink-faint)}
+.hint{font-size:12.5px;color:var(--ink-faint);margin-left:2px}
+.noresult{display:none;padding:24px;text-align:center;color:var(--ink-faint);font-size:14px}
+
+/* chapter */
+.chapter{margin-top:44px;scroll-margin-top:20px}
+.chapter-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:6px}
+.chapter-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--orange)}
+.chapter-head h2{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;letter-spacing:-.01em}
+.chapter-sub{color:var(--ink-soft);font-size:14px;margin:10px 0 22px}
+
+/* card */
+.card{border:1px solid var(--line);border-radius:var(--rad);margin-bottom:14px;background:#fff;overflow:hidden;transition:.15s}
+.card.hidden{display:none}
+.card-summary{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;user-select:none}
+.card-summary:hover{background:var(--line-soft)}
+.move-no{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:#fff;background:var(--indigo);min-width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-title{font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:16.5px;flex:1}
+.card-title .en{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-faint);font-weight:400;margin-left:8px}
+.chev{color:var(--ink-faint);transition:transform .2s;flex-shrink:0}
+.card.open .chev{transform:rotate(90deg)}
+.card-body{display:none;padding:0 20px 20px;border-top:1px solid var(--line-soft)}
+.card.open .card-body{display:block}
+
+/* triggers */
+.triggers{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0 4px}
+.trig{font-family:'JetBrains Mono',monospace;font-size:11.5px;background:var(--orange-soft);color:var(--orange);padding:3px 9px;border-radius:20px;font-weight:500}
+.trig.hi{background:var(--orange);color:#fff}
+
+.note{font-size:13.5px;color:var(--ink-soft);margin:14px 0 4px}
+.note b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;padding:2px 8px;border-radius:6px;margin-right:6px}
+.tag.t-time{background:var(--teal-soft);color:var(--teal)}
+.tag.t-warn{background:var(--orange-soft);color:var(--orange)}
+
+/* code */
+.codewrap{position:relative;margin-top:14px}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:var(--rad-sm);padding:16px 18px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6}
+pre .c{color:var(--code-comment);font-style:italic}
+pre .k{color:var(--code-key)}
+pre .s{color:var(--code-str)}
+pre .f{color:var(--code-fn)}
+.copy{position:absolute;top:10px;right:10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--code-comment);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:4px 9px;cursor:pointer;transition:.15s}
+.copy:hover{color:#fff;background:rgba(255,255,255,.16)}
+.copy.done{color:var(--code-str);border-color:var(--code-str)}
+
+/* tables */
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-soft)}
+th{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-faint);font-weight:500;border-bottom:1.5px solid var(--line)}
+td code,p code,li code{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:var(--indigo-soft);color:var(--indigo-deep);padding:1px 6px;border-radius:5px}
+tr:hover td{background:var(--line-soft)}
+.bigo{font-family:'JetBrains Mono',monospace;font-weight:700}
+.bigo.good{color:var(--teal)} .bigo.mid{color:var(--orange)} .bigo.bad{color:#c0392b}
+
+ul.check{list-style:none;margin-top:10px}
+ul.check li{padding:7px 0 7px 30px;position:relative;font-size:14px;border-bottom:1px solid var(--line-soft)}
+ul.check li:before{content:'';position:absolute;left:4px;top:13px;width:13px;height:13px;border:1.5px solid var(--ink-faint);border-radius:4px}
+
+footer{margin-top:70px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-faint);font-family:'JetBrains Mono',monospace}
+
+@media(max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  aside{display:none}
+  main{padding:28px 20px 100px}
+  h1{font-size:30px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+  <div class="brand">刷題招式譜<small>PYTHON · CHEAT SHEET</small></div>
+  <nav id="toc">
+    <div class="navgroup">辨識</div>
+    <a href="#ch0"><span class="idx">00</span>題型辨識速查</a>
+    <div class="navgroup">模板</div>
+    <a href="#ch1"><span class="idx">01</span>經典演算法模板</a>
+    <div class="navgroup">結構</div>
+    <a href="#ch2"><span class="idx">02</span>資料結構操作</a>
+    <div class="navgroup">驗收</div>
+    <a href="#ch3"><span class="idx">03</span>複雜度與邊界</a>
+  </nav>
+</aside>
+
+<main>
+<header class="hero">
+  <span class="eyebrow">Interview Prep · 一招一式</span>
+  <h1>看到題目，先想用哪一招</h1>
+  <p>每張卡片上方是「觸發訊號」——題目裡常見的關鍵字或條件。輸入框可即時過濾，找到符合的招式後展開看 Python 模板。先辨識題型，再套模板，最後對照複雜度與邊界檢查表收尾。</p>
+
+  <div class="searchbox">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="search" type="text" placeholder="輸入關鍵字，例如：最短路徑、第 k 大、區間、有序陣列…" autocomplete="off">
+  </div>
+  <div class="hint">試試：<code>滑動</code> · <code>cycle</code> · <code>第 k 大</code> · <code>無向圖連通</code> · <code>最少步數</code></div>
+  <div class="noresult" id="noresult">沒有符合的招式。換個關鍵字，或直接瀏覽下方章節。</div>
+</header>
+
+<!-- ============ CH0 ============ -->
+<section class="chapter" id="ch0">
+  <div class="chapter-head"><span class="chapter-num">00</span><h2>題型辨識速查</h2></div>
+  <p class="chapter-sub">看到左欄的訊號，第一直覺就往右欄的招式想。先建立反射，再去翻模板。</p>
+  <table class="lookup">
+    <thead><tr><th>題目訊號</th><th>首選招式</th><th>為什麼</th></tr></thead>
+    <tbody>
+      <tr><td>有序陣列、找一對和、回文</td><td><code>雙指針</code></td><td>單調性讓左右指針只進不退</td></tr>
+      <tr><td>連結串列找環、找中點</td><td><code>快慢指針</code></td><td>兩倍速差能在 O(n) 內相遇</td></tr>
+      <tr><td>連續子陣列 / 子字串、最長最短</td><td><code>滑動視窗</code></td><td>窗口右擴左縮，避免重算</td></tr>
+      <tr><td>有序、找位置、「在答案上二分」</td><td><code>二分搜尋</code></td><td>每次砍半 → O(log n)</td></tr>
+      <tr><td>最短路徑 / 最少步數（邊權相同）</td><td><code>BFS</code></td><td>分層擴散，第一次抵達即最短</td></tr>
+      <tr><td>窮舉所有路徑、連通塊、島嶼</td><td><code>DFS / 回溯</code></td><td>深入到底再回退</td></tr>
+      <tr><td>「所有組合 / 排列 / 子集」</td><td><code>回溯</code></td><td>選擇—遞迴—撤銷</td></tr>
+      <tr><td>最優解、計數、可不可行且有重疊子問題</td><td><code>動態規劃</code></td><td>狀態轉移 + 記憶化</td></tr>
+      <tr><td>下一個更大 / 更小元素、柱狀圖</td><td><code>單調堆疊</code></td><td>維持單調，彈出即結算</td></tr>
+      <tr><td>區間和查詢、子陣列和為 k</td><td><code>前綴和 + 雜湊</code></td><td>區間和化為兩前綴相減</td></tr>
+      <tr><td>第 k 大 / 第 k 小、Top K、資料流中位數</td><td><code>Heap 堆積</code></td><td>只維護 k 個元素</td></tr>
+      <tr><td>無向圖連通性、合併群組、判環</td><td><code>並查集</code></td><td>近 O(1) 合併與查詢</td></tr>
+      <tr><td>大量字串前綴查詢、自動完成</td><td><code>Trie 字典樹</code></td><td>共享前綴節點</td></tr>
+      <tr><td>有依賴順序、課程安排、編譯順序</td><td><code>拓撲排序</code></td><td>入度為 0 的點先出隊</td></tr>
+      <tr><td>合併區間、會議室、重疊判斷</td><td><code>排序 + 掃描</code></td><td>先按起點排，再線性合併</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ CH1 ============ -->
+<section class="chapter" id="ch1">
+  <div class="chapter-head"><span class="chapter-num">01</span><h2>經典演算法模板</h2></div>
+  <p class="chapter-sub">展開即見可直接套用的 Python 骨架。每招附觸發訊號與複雜度。</p>
+  <div id="cards"></div>
+</section>
+
+<!-- ============ CH2 ============ -->
+<section class="chapter" id="ch2">
+  <div class="chapter-head"><span class="chapter-num">02</span><h2>資料結構操作速查</h2></div>
+  <p class="chapter-sub">Python 慣用法與時間複雜度。考場上最容易卡住的就是「用對結構」。</p>
+
+  <div class="card open">
+    <div class="card-summary"><span class="move-no">DS</span><span class="card-title">堆疊 / 佇列 / 雙端佇列<span class="en">stack · queue · deque</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
+    <div class="card-body">
+      <div class="codewrap"><button class="copy">複製</button><pre><span class="c"># stack：直接用 list</span>
+st = []
+st.append(x)          <span class="c"># push  O(1)</span>
+top = st[-1]          <span class="c"># peek</span>
+x = st.pop()          <span class="c"># pop   O(1)</span>
+
+<span class="k">from</span> collections <span class="k">import</span> deque
+<span class="c"># queue / deque：兩端都 O(1)，別用 list.pop(0) （那是 O(n)）</span>
+q = deque()
+q.append(x)           <span class="c"># 入尾</span>
+q.appendleft(x)       <span class="c"># 入頭</span>
+q.popleft()           <span class="c"># 出頭 O(1)</span>
+q.pop()               <span class="c"># 出尾 O(1)</span></pre></div>
+      <p class="note"><span class="tag t-warn">陷阱</span><b>不要</b>用 <code>list.pop(0)</code> 當佇列，每次都 O(n)。BFS 一定用 <code>deque</code>。</p>
+    </div>
+  </div>
+
+  <div class="card open">
+    <div class="card-summary"><span class="move-no">DS</span><span class="card-title">堆積（優先佇列）<span class="en">heapq</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
+    <div class="card-body">
+      <div class="codewrap"><button class="copy">複製</button><pre><span class="k">import</span> heapq
+<span class="c"># Python 只有「最小堆」</span>
+h = []
+heapq.heappush(h, x)         <span class="c"># O(log n)</span>
+small = heapq.heappop(h)     <span class="c"># 取最小 O(log n)</span>
+small = h[0]                 <span class="c"># peek 最小 O(1)</span>
+
+<span class="c"># 最大堆技巧：存負數</span>
+heapq.heappush(h, -x)
+largest = -heapq.heappop(h)
+
+<span class="c"># 帶權重排序：用 tuple，第一欄當 key</span>
+heapq.heappush(h, (dist, node))
+
+<span class="c"># 一次建堆 O(n)，比逐個 push 快</span>
+heapq.heapify(arr)
+
+<span class="c"># Top-K 最大：維持大小為 k 的最小堆</span>
+<span class="k">def</span> <span class="f">top_k</span>(nums, k):
+    h = []
+    <span class="k">for</span> n <span class="k">in</span> nums:
+        heapq.heappush(h, n)
+        <span class="k">if</span> len(h) > k: heapq.heappop(h)
+    <span class="k">return</span> h   <span class="c"># 堆裡就是最大的 k 個</span></pre></div>
+      <p class="note"><span class="tag t-time">第 k 大</span>維持大小 k 的最小堆 → <span class="bigo">O(n log k)</span>，比整排 O(n log n) 好。</p>
+    </div>
+  </div>
+
+  <div class="card open">
+    <div class="card-summary"><span class="move-no">DS</span><span class="card-title">並查集<span class="en">Union-Find / DSU</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
+    <div class="card-body">
+      <div class="codewrap"><button class="copy">複製</button><pre><span class="k">class</span> <span class="f">DSU</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(self, n):
+        self.p = list(range(n))
+        self.rank = [0] * n
+
+    <span class="k">def</span> <span class="f">find</span>(self, x):           <span class="c"># 路徑壓縮</span>
+        <span class="k">while</span> self.p[x] != x:
+            self.p[x] = self.p[self.p[x]]
+            x = self.p[x]
+        <span class="k">return</span> x
+
+    <span class="k">def</span> <span class="f">union</span>(self, a, b):        <span class="c"># 按秩合併</span>
+        ra, rb = self.find(a), self.find(b)
+        <span class="k">if</span> ra == rb: <span class="k">return</span> <span class="k">False</span>
+        <span class="k">if</span> self.rank[ra] < self.rank[rb]: ra, rb = rb, ra
+        self.p[rb] = ra
+        <span class="k">if</span> self.rank[ra] == self.rank[rb]: self.rank[ra] += 1
+        <span class="k">return</span> <span class="k">True</span></pre></div>
+      <p class="note"><span class="tag t-time">攤還近 O(1)</span>判連通、數群組、偵測無向圖環的首選。</p>
+    </div>
+  </div>
+
+  <div class="card open">
+    <div class="card-summary"><span class="move-no">DS</span><span class="card-title">字典樹<span class="en">Trie</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
+    <div class="card-body">
+      <div class="codewrap"><button class="copy">複製</button><pre><span class="k">class</span> <span class="f">Trie</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self.root = {}
+
+    <span class="k">def</span> <span class="f">insert</span>(self, word):
+        node = self.root
+        <span class="k">for</span> ch <span class="k">in</span> word:
+            node = node.setdefault(ch, {})
+        node[<span class="s">'#'</span>] = <span class="k">True</span>      <span class="c"># 結尾標記</span>
+
+    <span class="k">def</span> <span class="f">search</span>(self, word):
+        node = self.root
+        <span class="k">for</span> ch <span class="k">in</span> word:
+            <span class="k">if</span> ch <span class="k">not in</span> node: <span class="k">return</span> <span class="k">False</span>
+            node = node[ch]
+        <span class="k">return</span> <span class="s">'#'</span> <span class="k">in</span> node</pre></div>
+      <p class="note"><span class="tag t-time">查詢 O(L)</span>L 為字串長度，與字典大小無關。前綴搜尋、自動完成必備。</p>
+    </div>
+  </div>
+
+  <div class="card open">
+    <div class="card-summary"><span class="move-no">DS</span><span class="card-title">雜湊輔助：Counter / defaultdict<span class="en">collections</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
+    <div class="card-body">
+      <div class="codewrap"><button class="copy">複製</button><pre><span class="k">from</span> collections <span class="k">import</span> Counter, defaultdict
+
+cnt = Counter(s)              <span class="c"># 一行算頻率</span>
+cnt.most_common(k)            <span class="c"># 出現最多的 k 個</span>
+
+graph = defaultdict(list)     <span class="c"># 鄰接表，免初始化</span>
+graph[u].append(v)
+
+seen = defaultdict(int)       <span class="c"># 計數，鍵不存在預設 0</span>
+seen[x] += 1</pre></div>
+      <p class="note"><span class="tag t-time">建表 O(n)</span>用 anagram / 頻率題 / 鄰接表時能省掉大量樣板碼。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CH3 ============ -->
+<section class="chapter" id="ch3">
+  <div class="chapter-head"><span class="chapter-num">03</span><h2>複雜度與邊界檢查</h2></div>
+  <p class="chapter-sub">交卷前最後一道關卡。先用資料規模反推可接受的複雜度，再逐項排雷。</p>
+
+  <h3 style="font-family:'Space Grotesk';font-size:16px;margin:24px 0 4px">用資料規模反推演算法</h3>
+  <p class="note">競賽 / 面試常見上限約 10⁸ 次運算 / 秒。看到 <code>n</code> 的範圍就能猜出該用哪個複雜度。</p>
+  <table>
+    <thead><tr><th>n 的範圍</th><th>可接受複雜度</th><th>典型招式</th></tr></thead>
+    <tbody>
+      <tr><td>n ≤ 10 ~ 12</td><td><span class="bigo bad">O(n!)</span></td><td>全排列、暴力回溯</td></tr>
+      <tr><td>n ≤ 20</td><td><span class="bigo bad">O(2ⁿ)</span></td><td>子集枚舉、狀態壓縮 DP</td></tr>
+      <tr><td>n ≤ 500</td><td><span class="bigo mid">O(n³)</span></td><td>區間 DP、Floyd</td></tr>
+      <tr><td>n ≤ 5,000</td><td><span class="bigo mid">O(n²)</span></td><td>雙層迴圈、二維 DP</td></tr>
+      <tr><td>n ≤ 10⁶</td><td><span class="bigo good">O(n log n)</span></td><td>排序、二分、heap</td></tr>
+      <tr><td>n ≤ 10⁸</td><td><span class="bigo good">O(n)</span></td><td>單次掃描、雙指針、前綴和</td></tr>
+      <tr><td>n 極大 / 查詢頻繁</td><td><span class="bigo good">O(log n) · O(1)</span></td><td>二分、數學公式、雜湊</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-family:'Space Grotesk';font-size:16px;margin:32px 0 4px">常見操作複雜度</h3>
+  <table>
+    <thead><tr><th>操作</th><th>list</th><th>dict / set</th><th>deque</th><th>heapq</th></tr></thead>
+    <tbody>
+      <tr><td>存取 / 查找</td><td><span class="bigo good">O(1)</span> 索引</td><td><span class="bigo good">O(1)</span></td><td><span class="bigo bad">O(n)</span></td><td><span class="bigo good">O(1)</span> 最小</td></tr>
+      <tr><td>頭部插入 / 刪除</td><td><span class="bigo bad">O(n)</span></td><td>—</td><td><span class="bigo good">O(1)</span></td><td>—</td></tr>
+      <tr><td>尾部插入 / 刪除</td><td><span class="bigo good">O(1)*</span></td><td>—</td><td><span class="bigo good">O(1)</span></td><td><span class="bigo good">O(log n)</span></td></tr>
+      <tr><td><code>in</code> 成員測試</td><td><span class="bigo bad">O(n)</span></td><td><span class="bigo good">O(1)</span></td><td><span class="bigo bad">O(n)</span></td><td>—</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:8px"><span class="tag t-warn">陷阱</span>需要頻繁 <code>in</code> 判斷時，把 list 換成 <code>set</code>，常把 O(n²) 降到 O(n)。</p>
+
+  <h3 style="font-family:'Space Grotesk';font-size:16px;margin:32px 0 4px">送出前邊界檢查清單</h3>
+  <ul class="check">
+    <li>空輸入：<code>[]</code>、<code>""</code>、<code>None</code> 會不會 crash？</li>
+    <li>單一元素：<code>n == 1</code> 時邏輯是否成立？</li>
+    <li>全部相同 / 全部不同的極端輸入</li>
+    <li>陣列已排序 / 完全逆序</li>
+    <li>整數溢位（Python 無此問題，但要注意 mod 題的 <code>% (10**9 + 7)</code>）</li>
+    <li>負數、0、重複值有沒有破壞假設？</li>
+    <li>二分搜尋的迴圈條件 <code>&lt;</code> vs <code>&lt;=</code> 與 <code>mid ± 1</code> 是否會無限迴圈？</li>
+    <li>遞迴深度：n 很大時 DFS 會不會爆 stack（Python 預設約 1000）？</li>
+    <li>回傳型別與題目要求一致（index 還是 value？升序還是原序？）</li>
+  </ul>
+</section>
+
+<footer>刷題招式譜 · Python · 先辨識、再套模板、最後驗收 · 祝刷題順利</footer>
+</main>
+</div>
+
+<script>
+const moves = [
+  {no:"01",zh:"雙指針（對撞）",en:"two pointers",trig:["有序陣列","一對和","回文","兩數之和 II","三數之和"],
+   note:'<span class="tag t-time">O(n)</span>陣列有序時，左右指針依大小往中間靠，不必雙層迴圈。',
+   code:`l, r = 0, len(arr) - 1
+while l < r:
+    s = arr[l] + arr[r]
+    if s == target:
+        return [l, r]
+    elif s < target:
+        l += 1          # 和太小，左指針右移
+    else:
+        r -= 1          # 和太大，右指針左移`},
+
+  {no:"02",zh:"快慢指針",en:"fast & slow",trig:["連結串列","找環","cycle","找中點","重複數字"],
+   note:'<span class="tag t-time">O(n) / O(1) 空間</span>快指針走兩步、慢指針走一步；相遇代表有環。',
+   code:`slow = fast = head
+while fast and fast.next:
+    slow = slow.next
+    fast = fast.next.next
+    if slow is fast:        # 相遇 → 有環
+        return True
+return False
+# 找中點：迴圈結束時 slow 即中點`},
+
+  {no:"03",zh:"滑動視窗（可變長）",en:"sliding window",trig:["連續子陣列","子字串","最長","最短","無重複"],
+   note:'<span class="tag t-time">O(n)</span>右端不斷擴張，違反條件時收縮左端，窗口只前進不回頭。',
+   code:`from collections import defaultdict
+need = defaultdict(int)
+left = 0
+best = 0
+for right, ch in enumerate(s):
+    need[ch] += 1
+    while need[ch] > 1:        # 條件被破壞 → 收縮
+        need[s[left]] -= 1
+        left += 1
+    best = max(best, right - left + 1)
+return best`},
+
+  {no:"04",zh:"二分搜尋",en:"binary search",trig:["有序","找位置","在答案上二分","最小的最大值","平方根"],
+   note:'<span class="tag t-time">O(log n)</span>不只用於找值——「能否在 x 完成」單調時，可對答案二分。',
+   code:`# 標準找值
+def search(arr, target):
+    lo, hi = 0, len(arr) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+# 找左邊界（第一個 >= target）：用 bisect
+import bisect
+idx = bisect.bisect_left(arr, target)`},
+
+  {no:"05",zh:"廣度優先 BFS",en:"breadth-first",trig:["最短路徑","最少步數","層序","最近","邊權相同"],
+   note:'<span class="tag t-time">O(V+E)</span>邊權都相同時，第一次抵達終點即最短。用 deque。',
+   code:`from collections import deque
+def bfs(start):
+    q = deque([(start, 0)])     # (節點, 距離)
+    seen = {start}
+    while q:
+        node, dist = q.popleft()
+        if node == target:
+            return dist
+        for nxt in graph[node]:
+            if nxt not in seen:
+                seen.add(nxt)   # 入隊時就標記，避免重複
+                q.append((nxt, dist + 1))
+    return -1`},
+
+  {no:"06",zh:"深度優先 DFS",en:"depth-first",trig:["連通塊","島嶼","所有路徑","遍歷","網格"],
+   note:'<span class="tag t-warn">遞迴注意深度</span>網格題記得標記已訪問，避免來回打轉。',
+   code:`def dfs(grid, r, c):
+    if r < 0 or c < 0 or r >= len(grid) or c >= len(grid[0]):
+        return
+    if grid[r][c] != '1':
+        return
+    grid[r][c] = '0'            # 標記為已訪問（沉島）
+    for dr, dc in ((1,0),(-1,0),(0,1),(0,-1)):
+        dfs(grid, r + dr, c + dc)
+
+# 迭代版（避免爆 stack）：用顯式 list 當 stack`},
+
+  {no:"07",zh:"回溯",en:"backtracking",trig:["所有組合","排列","子集","N 皇后","切割"],
+   note:'<span class="tag t-warn">O(指數級)</span>模式固定：選擇 → 遞迴 → 撤銷。用 start 避免重複。',
+   code:`def subsets(nums):
+    res, path = [], []
+    def backtrack(start):
+        res.append(path[:])         # 記錄當前狀態（拷貝）
+        for i in range(start, len(nums)):
+            path.append(nums[i])    # 選擇
+            backtrack(i + 1)        # 遞迴
+            path.pop()              # 撤銷
+    backtrack(0)
+    return res`},
+
+  {no:"08",zh:"動態規劃",en:"dynamic programming",trig:["最優解","最大最小","計數","可不可行","重疊子問題","背包"],
+   note:'<span class="tag t-time">通常 O(n) ~ O(n²)</span>三問：狀態是什麼？轉移方程？邊界初值？',
+   code:`# 一維：爬樓梯 / 打家劫舍型
+dp = [0] * (n + 1)
+dp[0], dp[1] = base0, base1
+for i in range(2, n + 1):
+    dp[i] = transition(dp[i-1], dp[i-2])
+return dp[n]
+
+# 二維：最長公共子序列型
+dp = [[0]*(n+1) for _ in range(m+1)]
+for i in range(1, m+1):
+    for j in range(1, n+1):
+        if a[i-1] == b[j-1]:
+            dp[i][j] = dp[i-1][j-1] + 1
+        else:
+            dp[i][j] = max(dp[i-1][j], dp[i][j-1])`},
+
+  {no:"09",zh:"單調堆疊",en:"monotonic stack",trig:["下一個更大","下一個更小","柱狀圖","接雨水","溫度"],
+   note:'<span class="tag t-time">O(n)</span>堆疊維持單調；新元素破壞單調時，彈出並結算。',
+   code:`# 下一個更大元素
+res = [-1] * len(nums)
+st = []                         # 存「索引」，對應值遞減
+for i, x in enumerate(nums):
+    while st and nums[st[-1]] < x:
+        res[st.pop()] = x       # 彈出時，x 就是它的下一個更大值
+    st.append(i)
+return res`},
+
+  {no:"10",zh:"前綴和 + 雜湊",en:"prefix sum",trig:["區間和","子陣列和為 k","連續區段","累加"],
+   note:'<span class="tag t-time">O(n)</span>區間和 = 兩個前綴和相減；配雜湊可 O(n) 數「和為 k」。',
+   code:`# 子陣列和為 k 的數量
+from collections import defaultdict
+count = 0
+prefix = 0
+seen = defaultdict(int)
+seen[0] = 1                     # 空前綴
+for x in nums:
+    prefix += x
+    count += seen[prefix - k]   # 找有幾個前綴使區間和 = k
+    seen[prefix] += 1
+return count`},
+
+  {no:"11",zh:"Top-K（堆積）",en:"top k / heap",trig:["第 k 大","第 k 小","Top K","頻率最高","資料流中位數"],
+   note:'<span class="tag t-time">O(n log k)</span>只維護大小為 k 的堆，比整個排序省。',
+   code:`import heapq
+# 第 k 大：維持大小 k 的最小堆，堆頂即答案
+def kth_largest(nums, k):
+    h = []
+    for n in nums:
+        heapq.heappush(h, n)
+        if len(h) > k:
+            heapq.heappop(h)    # 擠掉最小的
+    return h[0]
+
+# 直接捷徑：heapq.nlargest(k, nums)`},
+
+  {no:"12",zh:"拓撲排序",en:"topological sort",trig:["依賴順序","課程安排","編譯順序","先修","DAG"],
+   note:'<span class="tag t-time">O(V+E)</span>Kahn 法：入度為 0 的先出隊；若無法全部輸出代表有環。',
+   code:`from collections import deque, defaultdict
+def topo(n, edges):
+    graph = defaultdict(list)
+    indeg = [0] * n
+    for u, v in edges:          # u -> v
+        graph[u].append(v)
+        indeg[v] += 1
+    q = deque(i for i in range(n) if indeg[i] == 0)
+    order = []
+    while q:
+        u = q.popleft()
+        order.append(u)
+        for v in graph[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                q.append(v)
+    return order if len(order) == n else []  # 空 = 有環`},
+
+  {no:"13",zh:"區間合併",en:"merge intervals",trig:["合併區間","會議室","重疊","區段","行程"],
+   note:'<span class="tag t-time">O(n log n)</span>先按起點排序，再線性掃描合併相鄰重疊區間。',
+   code:`def merge(intervals):
+    intervals.sort(key=lambda x: x[0])   # 按起點排序
+    res = [intervals[0]]
+    for s, e in intervals[1:]:
+        if s <= res[-1][1]:              # 重疊 → 延伸右端
+            res[-1][1] = max(res[-1][1], e)
+        else:
+            res.append([s, e])           # 不重疊 → 新區間
+    return res`},
+];
+
+const esc = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(code){
+  let c = esc(code);
+  c = c.replace(/(#.*)$/gm,'<span class="c">$1</span>');
+  c = c.replace(/(&#39;[^&]*?&#39;|'[^']*?')/g,'<span class="s">$1</span>');
+  c = c.replace(/\b(def|class|return|if|elif|else|while|for|in|not|and|or|import|from|True|False|None|lambda|range|len|max|min|enumerate)\b/g,'<span class="k">$1</span>');
+  return c;
+}
+
+const chevSVG = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>';
+const cards = document.getElementById('cards');
+moves.forEach((m, i) => {
+  const card = document.createElement('div');
+  card.className = 'card' + (i === 0 ? ' open' : '');
+  card.dataset.kw = (m.zh + ' ' + m.en + ' ' + m.trig.join(' ')).toLowerCase();
+  card.innerHTML =
+    '<div class="card-summary"><span class="move-no">'+m.no+'</span>'+
+    '<span class="card-title">'+m.zh+'<span class="en">'+m.en+'</span></span>'+chevSVG+'</div>'+
+    '<div class="card-body">'+
+      '<div class="triggers">'+m.trig.map(t=>'<span class="trig">'+t+'</span>').join('')+'</div>'+
+      '<p class="note">'+m.note+'</p>'+
+      '<div class="codewrap"><button class="copy">複製</button><pre>'+hl(m.code)+'</pre></div>'+
+    '</div>';
+  cards.appendChild(card);
+});
+
+// toggle
+document.addEventListener('click', e => {
+  const sum = e.target.closest('.card-summary');
+  if (sum) sum.parentElement.classList.toggle('open');
+  const cp = e.target.closest('.copy');
+  if (cp){
+    const code = cp.nextElementSibling.innerText;
+    navigator.clipboard.writeText(code).then(()=>{
+      cp.textContent='已複製'; cp.classList.add('done');
+      setTimeout(()=>{cp.textContent='複製';cp.classList.remove('done');},1400);
+    });
+    e.stopPropagation();
+  }
+});
+
+// search filter
+const search = document.getElementById('search');
+const noresult = document.getElementById('noresult');
+search.addEventListener('input', () => {
+  const q = search.value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('#cards .card').forEach(card => {
+    const match = !q || card.dataset.kw.includes(q);
+    card.classList.toggle('hidden', !match);
+    if (match){
+      shown++;
+      if (q) card.classList.add('open');
+      // highlight matching trigger chips
+      card.querySelectorAll('.trig').forEach(t=>{
+        t.classList.toggle('hi', q && t.textContent.toLowerCase().includes(q));
+      });
+    }
+  });
+  noresult.style.display = (q && shown === 0) ? 'block' : 'none';
+});
+</script>
+</body>
+</html>
